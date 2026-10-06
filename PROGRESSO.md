@@ -9,6 +9,81 @@ externas que constavam aqui (turma "Dermatologia Cirúrgica" na ConsultaJá e a 
 agendas_pgmed) já foram resolvidas -- ver "O que já funciona" abaixo. Não há pendência bloqueante aberta
 no momento; ver "Pendências / próximos passos" no fim deste arquivo pra itens menores.**
 
+### CSAT -- aba "Fato · Causa" (04/10/2026) -- PUBLICADA (redesenho 05/10 `d0a68dc`; Evolução dos temas 05/10 `5102a8b`)
+
+Relatório mensal por unidade (Fato / Causa / Ação / Resultado). Só Fato e Causa são automáticos;
+Ação e Resultado são texto digitado, sem salvar, que vai direto pro PDF.
+
+- **Arquivos:** `csat/fcar.js` (novo, toda a lógica), `csat/index.html` (botão da aba + bloco `#tab-fcar` +
+  `depois: ['app.js','fcar.js']`), `csat/app.js` (só 2 linhas: `else if (activeTab==='fcar')` no renderAll).
+  Nenhuma outra aba foi alterada. Arquivos do csat usam CRLF -- editar preservando (um diff gigante = quebra de linha trocada).
+- **Fato:** gráfico de temas mais citados (clique na barra escolhe o tema) + evolução mensal dos 5 principais temas.
+- **Causa:** palavras e expressões (bigramas) que aparecem em >=2 comentários do tema escolhido; reaproveita
+  `analyzeComment()`/`TEMA_DICT` (mesmo motor da aba Análise de Comentários). Indício, não conclusão.
+- **Filtros próprios** (não usa a barra do topo): unidade, curso, mês, base (negativos / negativos+neutros / todos).
+- **PDF:** jsPDF 2.5.1 via cdnjs, gerado no navegador (precisa de internet); inclui filtros, 3 gráficos, expressões, Ação e Resultado.
+- **Sobreposição:** a aba "Consolidado" já tinha problemas/recorrência/plano de ação; as duas coexistem de propósito.
+- **Estado (05/10/2026):** publicada. Redesenhada por mês (ranking "N de TOTAL", comparação com mês anterior + teste de
+  duas proporções, gráfico semanal) -- commit `d0a68dc`. Teste local: `python -m http.server 8791` na pasta csat
+  (a página pede senha, data.enc).
+- **Evolução dos temas (05/10/2026, `5102a8b`, em `fcar.js` + bloco novo em `index.html` entre Fato e Causa):** compara o mês
+  escolhido (filtro Mês) com o mês anterior ou QUALQUER outro (seletor "Comparar X com"), para negativos E positivos ao mesmo
+  tempo (independe do filtro "Comentários"). Dois cards (Problemas / Elogios) com resumo 🟢 melhorou 🔴 piorou ⚪ estável, tabela
+  por tema (n de N, %, variação em pp) e gráfico de linhas mês a mês dos 5 temas mais citados (botões Problemas/Elogios).
+  Só diz "melhorou/piorou" com teste z >= 1,96 e >= 10 comentários nos dois meses; senão "estável / poucos dados".
+  Respeita Unidade/Curso, ignora semana. Linha-resumo acima dos cards: total do mês, negativos, positivos e neutros
+  (neutros = notas 7-8 ou texto que contradiz a nota, `analyzeComment` em `app.js`; NÃO entram nos cards, então neg+pos pode ser < total).
+- **Responsivo (05/10/2026):** `csat/index.html` passou a ser a versão responsiva (`9cabe16`); backup do anterior em
+  `csat/index_antes_responsivo.html` e tag `backup-antes-responsivo-20261005`. O Pages não publicou o 1º push (precisou de commit
+  vazio `867e436`). Cache-bust: `app.js`/`fcar.js` com `?v=20261006` no `index.html`.
+
+### Dashboard Atendimentos (`agendas-pac-real`) -- melhorias de 30/09/2026 (publicadas, commits `7a8c6a3` e `2da7ae5`)
+
+Tudo em `agendas-pac-real/index.html` (o `pipeline/render_index.py` só regrava as constantes de dados,
+então essas mudanças não são sobrescritas pela atualização automática).
+
+- **Comparação Ano vs Ano, visão por filial**: seta ▾ dentro de Realizados/Faltas/Cancelamentos abre
+  dropdown de filiais (Campinas verde, São Paulo roxo, Brasília azul; "Online" ficou de fora de
+  propósito). Cada filial marcada vira linha com a cor da bolinha; métrica diferenciada pelo traço
+  (contínuo = realizados, tracejado = faltas, pontilhado = cancelamentos). Mostra um ano por vez
+  (botões de ano). Marcar as 3 filiais numa métrica compara filiais. Nessa visão o filtro global de
+  Unidade é ignorado (curso/período/semana valem). Sem filial marcada, o gráfico é o antigo (1 linha por ano).
+- **Nova seção "Ranking por Disciplina"** (antes do Ano vs Ano): linhas por mês, uma por curso
+  ("disciplina" = campo Curso; a base não tem disciplina dentro do curso). Botões de métrica
+  (Realizados/Faltas/Cancelamentos/Agendamentos), botões de ano, dropdown de disciplinas com cor fixa por
+  curso, atalhos Top 3/Top 5/Todas/Nenhuma. Abre com Top 5 ligado. Hover destaca a linha e apaga as
+  outras (tooltip só da linha). Tabela de valores (heatmap) abaixo, só das disciplinas ligadas.
+- **Gráfico "inteligente"**: eixo vai só até o último mês com realizados/faltas/cancelamentos **com data
+  <= hoje** (a base tem linhas futuras: outubro/novembro com agendamentos, cancelamentos e alguns
+  "realizados" lançados adiantado no ConsultaJá). Em outubro o mês entra sozinho. Regra vale no Ranking e no
+  Ano vs Ano. Agendamentos futuros ficam escondidos por causa dessa regra.
+- **Ideias em aberto pra amanhã**: exceção pra mostrar Agendamentos dos meses futuros (perguntei, sem
+  resposta); conferir no navegador o efeito de hover e o Top 5 em produção.
+
+### Rodada de atualização (21/09/2026 08:19) -- automática via n8n
+
+Rodados e publicados automaticamente: `agendas-pac-real` (OK -- 2175 combina��es m�s/curso/turma � 2175 combina��es dia/curso/turma � 1704 combina��es de hora � 283 combina��es m�s/semana.; OK -- 1213 combina��es unidade/curso/turma/data com slots previstos.) -- publicado; `agendas_pgmed` (OK -- 1213 linhas de pr�tica.; OK -- Turmas Pagas: 48 turmas em 4 m�s(es) (06, 07, 08, 09).) -- publicado.
+
+Avisos: Avisos (revisar manualmente): | Avisos (revisar manualmente):
+
+### Rodada de atualização (21/09/2026 08:09) -- automática via n8n
+
+Rodados e publicados automaticamente: `raiz` (OK -- planilha salva em dados-fonte\Base_Consulta_Ja26_09_21.xlsx (compartilhada com o pipeline do agendas-pac-real).; OK -- 778 combina��es dia+unidade.; OK -- planilha salva em dados-fonte\export_indecx_26_09_21.xlsx; OK -- 175 respostas � 15 semanas.) -- publicado; `csat` (OK -- planilha salva em dados-fonte\export_indecx_csat_26_09_21.xlsx.; OK -- 2301 respostas � 18408 avalia��es de item � 1432 coment�rios � 464 combina��es turma/m�s.) -- publicado.
+
+Avisos: Aviso: unidades sem correspondente no NPS, exclu�das do agregado por completo: Online (673) | Avisos de sanitiza��o (revisar manualmente):
+
+### Rodada de atualização (20/09/2026 19:11) -- automática via n8n
+
+Rodada automática sem alterações (`agendas-pac-real`, `agendas_pgmed`).
+
+Avisos: FALHOU: erro inesperado ao buscar na API. Detalhes:
+
+### Rodada de atualização (20/09/2026 19:10) -- automática via n8n
+
+Rodados e publicados automaticamente: `raiz` (OK -- planilha salva em dados-fonte\Base_Consulta_Ja26_09_20.xlsx (compartilhada com o pipeline do agendas-pac-real).; OK -- 778 combina��es dia+unidade.; OK -- planilha salva em dados-fonte\export_indecx_26_09_20.xlsx; OK -- 175 respostas � 15 semanas.) -- publicado.
+
+Avisos: Aviso: unidades sem correspondente no NPS, exclu�das do agregado por completo: Online (673) | Avisos de sanitiza��o (revisar manualmente):
+
 ### Rodada de atualização (19/09/2026 09:41) -- automática via n8n
 
 Rodados e publicados automaticamente: `agendas-pac-real` (OK -- 2168 combina��es m�s/curso/turma � 2168 combina��es dia/curso/turma � 1704 combina��es de hora � 283 combina��es m�s/semana.; OK -- 1213 combina��es unidade/curso/turma/data com slots previstos.) -- publicado; `agendas_pgmed` (OK -- 1213 linhas de pr�tica.; OK -- Turmas Pagas: 48 turmas em 4 m�s(es) (06, 07, 08, 09).) -- publicado.
@@ -291,6 +366,8 @@ Todos partem do mesmo conjunto de respostas: primeiro filtra por unidade (`filte
 1. **`csat`**: dataset "NPS Pós-Médica" (`DATA_NPS`/`DATA_FEEDBACK_FULL`) continua sem pipeline automatizado
    -- pesquisa Indecx de origem (`groupId`/`actionId`) ainda não identificada. Também não sabemos ainda como
    a versão de referência gera esses dois datasets (não é o botão de upload da própria página).
+   **Adiado por decisão do usuário (22/09/2026)** -- a aba "NPS Pós-Médica" segue parada no último upload
+   manual (09/09/2026); retomar depois que o `coord_mandic` estiver migrado.
 2. **Navegação de períodos**: hoje o seletor Dia/Semana/Mês/Ano da Visão geral só mostra o período mais
    recente. Navegar pra períodos anteriores fica pra uma próxima iteração.
 3. Se a base de agendamentos for atualizada (novo arquivo em `dados-fonte/`), rodar `atualizar_tudo.py` de
