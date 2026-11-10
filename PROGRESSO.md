@@ -377,3 +377,42 @@ Todos partem do mesmo conjunto de respostas: primeiro filtra por unidade (`filte
 5. **Segurança (achado, não corrigido)**: os outros 2 repositórios do workspace antigo que NÃO foram
    trazidos pra cá (`coord_mandic`, `score-operacional`) têm senha/e-mail de gestor fixos no código-fonte,
    em repositórios públicos -- ver `CONTEXTO-GITHUB.md`. Não é deste projeto, mas fica registrado.
+
+## PENDENTE (16/10/2026) -- Disparo pontual das rodadas via n8n da TI (fim do atraso do GitHub)
+
+**Problema:** os crons `schedule` do GitHub Actions atrasam (fila). Minutos "quebrados" (06:17/08:51/11:23) ajudaram, mas não eliminaram.
+**Solução escolhida (opção 1):** agendador da TI (n8n da empresa) chama `workflow_dispatch` na hora exata. O `atualizar.yml` do repo `PG-MED-MANDIC/automacao-dashboard` JÁ aceita (input `grupo`); não precisa mexer no workflow.
+
+| Horário (BRT) | `grupo` | Observação |
+|---|---|---|
+| 06:15 | `todos` | |
+| 08:50 | `csat` | depende do script local de engajamento das 08:30 |
+| 11:15 | `agendas-pac-real,agendas_pgmed,coord_mandic_pgmed` | depende do checklist publicado às 10:50 pela tarefa local |
+
+**Chamada:** `POST https://api.github.com/repos/PG-MED-MANDIC/automacao-dashboard/actions/workflows/atualizar.yml/dispatches` · corpo `{"ref":"main","inputs":{"grupo":"<valor>"}}` · sucesso = HTTP 204 · timezone America/Sao_Paulo.
+**Token:** fine-grained, só no repo `automacao-dashboard`, permissão Actions: Read and write; guardado como credencial no n8n pela TI (nunca na conversa/texto no node). Pedir alerta de falha (não-204).
+
+**Passos:** (1) abrir chamado p/ TI (texto ainda não escrito -- usuário pode pedir) · (2) token criado por quem tem acesso ao repo/org · (3) testar com `grupo=csat` e conferir coluna Event = `workflow_dispatch` · (4) após ~3 dias estáveis, remover os 3 `schedule` do yml (se ficarem os dois, rodadas duplicadas; inofensivo pois só comita se mudar).
+**Ponte se a TI demorar:** Agendador de Tarefas do Windows chamando a mesma API (PC precisa estar ligado; token no Credential Manager).
+
+**Estado em 16/10:** rodada manual das 08:07 (raiz, csat, hub) OK; agendas-pac-real/agendas_pgmed/coord_mandic_pgmed ainda no commit de 15/10 até o grupo das 11:23.
+
+### Solver da Recepção -- agendas-pac-real (23/10/2026)
+
+Aba "Simulador de Recepção" virou **"Solver da Recepção"** (commit `6270ddd`, tag `solver-recepcao-20261023`; estado anterior na tag `antes-solver-recepcao-20261023`). Para desfazer: `git revert 6270ddd` (ou voltar o `index.html` e `pipeline/` da tag `antes-...`).
+
+**Regras de cálculo (decididas com o usuário):**
+- Só consultas **concluídas** (Compareceu/Atendido). Faltas/cancelados só aparecem na visão "Dados reais".
+- Divisor da média = dias (unidade+dia) com >= 1 concluído (dias futuros/sem atendimento não entram). Com >1 unidade, é média por unidade-dia.
+- Recepcionistas = ceil(média arredondada a 1 casa / (60 ÷ TMA)), sempre inteiro; toda hora com paciente exige >= 1.
+- Tempo livre = 1 - (min atendendo / min disponíveis), somando todas as horas com atendimento (ponderado).
+- **Planejar equipe:** janela começa **amanhã**; por padrão 100% dos agendados comparecem (campo editável de % faltas/cancelamentos); recepcionistas na escala = maior entre o pico simultâneo e ceil(recepcionista-hora do dia / horas por recepcionista).
+
+**Telas:** gráfico com limites tracejados por recepcionista (padrão) + visão "Dados reais" (agendamentos x compareceram/faltaram/cancelaram/sem resultado por hora) + detalhamento por hora (horas nas colunas, quantidade exata e média) + botão lateral "Como funciona" + janela "Planejar equipe".
+
+**Pipeline** (`agendas-pac-real/pipeline/transform_triagem.py`): novas tabelas `RAWHD` (u,d,h,n,f,x,a), `DAYSD` e `FUTHD` (agendados de hoje em diante, só contagens). `RAWH`/`DAYCNT` continuam no arquivo mas o Solver não usa mais.
+
+**Armadilha:** `dados-fonte/checklist-captacao.xlsx` local costuma estar desatualizada; ao rodar `atualizar_tudo.py` na máquina, restaurar a linha `var SLOTS=` do `index.html` publicado (o Actions usa a checklist certa).
+
+**Conferência feita antes do push:** totais por status batem com a planilha da ConsultaJá; 60 combinações aleatórias de filtros e 5 cenários do Planejar equipe sem divergência; 133 comparações das outras abas idênticas à versão anterior.
+

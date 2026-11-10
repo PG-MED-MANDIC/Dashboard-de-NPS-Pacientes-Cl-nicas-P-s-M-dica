@@ -44,6 +44,7 @@ passou pra dentro deste script (`montar_mensagem_teams`/`notificar_teams`).
 from __future__ import annotations
 
 import argparse
+import ctypes
 import json
 import os
 import subprocess
@@ -54,6 +55,32 @@ from datetime import datetime
 from pathlib import Path
 
 from dotenv import load_dotenv
+
+# Impede o Windows de suspender por inatividade (SUB_SLEEP/STANDBYIDLE)
+# enquanto o pipeline roda -- não tem efeito sobre suspensão disparada por
+# fechar a tampa (LIDACTION), só por timeout de inatividade. Ver
+# [[automacao_n8n_diaria]]: decisão foi manter a tampa aberta nos horários da
+# automação, não mexer no LIDACTION.
+_ES_CONTINUOUS = 0x80000000
+_ES_SYSTEM_REQUIRED = 0x00000001
+
+
+def _impedir_suspensao_por_inatividade() -> None:
+    if sys.platform != "win32":
+        return
+    try:
+        ctypes.windll.kernel32.SetThreadExecutionState(_ES_CONTINUOUS | _ES_SYSTEM_REQUIRED)
+    except Exception:
+        pass  # melhor rodar sem a proteção do que abortar a automação por isso
+
+
+def _permitir_suspensao_novamente() -> None:
+    if sys.platform != "win32":
+        return
+    try:
+        ctypes.windll.kernel32.SetThreadExecutionState(_ES_CONTINUOUS)
+    except Exception:
+        pass
 
 # Console do Windows/Agendador de Tarefas costuma anexar stdout/stderr com a
 # codepage ANSI (cp1252) em vez de UTF-8 -- e o resumo dos pipelines (dado
@@ -347,6 +374,8 @@ def main() -> int:
     )
     args = parser.parse_args()
 
+    _impedir_suspensao_por_inatividade()
+
     if args.repos:
         chaves = {c.strip() for c in args.repos.split(",") if c.strip()}
         repos_a_rodar = [r for r in REPOS if r["chave"] in chaves]
@@ -405,6 +434,8 @@ def main() -> int:
     for r in resultado_para_n8n["repos"]:
         r.pop("saida_completa", None)
     print(json.dumps(resultado_para_n8n, ensure_ascii=False))
+
+    _permitir_suspensao_novamente()
 
     # Sempre 0: falha de pipeline já está sinalizada em sucesso_geral/avisos no
     # JSON acima -- é isso que o n8n usa pra montar o aviso do Teams. Um

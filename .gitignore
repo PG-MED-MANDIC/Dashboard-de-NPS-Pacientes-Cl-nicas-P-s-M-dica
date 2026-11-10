@@ -31,6 +31,23 @@ __pycache__/
 /agendas_pgmed/
 /csat/
 /hub/
+/coord_mandic_pgmed/
+# Ambiente de teste isolado do coord_mandic (próprio .git/remoto), ver [[coord_mandic_repo]]
+/coord_mandic_teste/
+# Repo de orquestração da automação diária (próprio .git/remoto, privado)
+/automacao-dashboard/
+# Clone da conta antiga (TCM-18), só referência local -- tem dado de aluno, nunca versionar
+/coord_mandic/
+# Análise interna do coord_mandic (cita dado sensível) e rascunho solto com dado de aluno
+/coord_mandic_analise.txt
+/csat_coordenador_v49.js
+
+# Estudo do datalake BigQuery (slmandic-datalake-hml) -- as queries citam nomes
+# de tabela/dataset internos, nunca pode ir pro repositório público
+/estudo dash csat/
+
+# Rascunho de planilha solto, sem relação com este dashboard
+/planilha teste/
 
 # Nota de workspace multi-repositório -- só referência local, não versionada
 # (mesma convenção do CONTEXTO-GITHUB.md antigo, em troca-github/).
