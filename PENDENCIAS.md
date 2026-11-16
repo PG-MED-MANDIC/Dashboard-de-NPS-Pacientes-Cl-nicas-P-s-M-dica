@@ -15,8 +15,12 @@
 
 **Cálculo combinado:** por turma, convites = alunos Matriculado x módulos com prática (do `checklist_real.json`, view do Raul); respostas = CSAT (Indecx + Typeform) da mesma turma; adesão = respostas / convites. Unidade e habilitação: somar convites e respostas antes de dividir (nunca média de %). Saída: mesmo formato do `engajamento_mensal.json`, só contagens.
 
+**Regras confirmadas em 16/11 (para trocar depois, se precisar):** módulo com 2, 3 ou mais dias de prática conta **1 vez** (os dias são uma única ocorrência; se cruzar o mês, vale o 1º dia — confirmado); o RA só conta nas turmas onde o status **dessa turma** é Matriculado; o convite entra no **mês da prática do módulo** (alternativa: mês da resposta). Detalhes e onde mudar cada regra: memória `engajamento_via_book_decisao`.
+
+**Achado 16/11:** só 4 das 146 turmas do Book ligam ao checklist (o `mapa_turmas.json` tem só as 63 turmas novas e o nome muda: "CPS - T10" x "CPS T10"). Respostas e mapa completo estão no `data.enc` do csat (senha só no Actions). Desenho proposto: script local gera `convites_turma_modulo.json` (sem PII) e o pipeline do csat no Actions cruza com as respostas. Aguardando seu OK.
+
 **A fazer:**
-1. Confirmar: módulo com 2 práticas em dias diferentes conta 1 vez? (proposta: sim.)
+1. ~~Confirmar módulo com 2 práticas~~ (feito: conta 1 vez.)
 2. Escrever o script local (lê o Book, cruza `mapa_turmas.json` + checklist + respostas, grava o JSON, commit e push no `automacao-dashboard`), rodar na tarefa local.
 3. Mostrar adesão nova x antiga turma a turma antes de ligar no dashboard.
 4. Só vale de set/26 em diante (o checklist começa em 01/09/2026); meses anteriores ficam com o método antigo (convites do Indecx). Decidir se marca no gráfico "método novo desde nov/26".

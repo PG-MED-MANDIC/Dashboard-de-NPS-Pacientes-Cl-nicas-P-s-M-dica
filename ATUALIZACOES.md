@@ -2,6 +2,11 @@
 
 Registro do que já foi feito e publicado (mais recente primeiro). Pendências ficam em `PENDENCIAS.md`.
 
+## 16/11/2026
+- **Engajamento (método novo, ainda não ligado):** convites = alunos Matriculado do Book x módulos do checklist (1 módulo = 1 convite, mês do 1º dia). Código publicado: csat `31b1e6f`, automacao-dashboard `9cbc47d`. O csat calcula e registra novo x antigo a cada rodada; só passa a valer com `ENGAJAMENTO_METODO=novo`.
+- Aviso do Teams "checklist-captacao.xlsx desatualizado" trocado por aviso do `checklist_real.json` (RDS).
+- Conferido: csat (98 respostas Typeform), slots do RDS (1204 combinações) e ConsultaJá atualizados nas rodadas de hoje. Indecx parou de receber (última resposta 03/11).
+
 ## 12/11/2026
 - **Slots reais do RDS (view do Raul)** em `agendas-pac-real` (`b2da6d9`) e `coord_mandic_pgmed` (`869fa9b`). Slots = `total_real` (regulares+buffer+extras_cj, sem inativos; fechados contam). Pacientes continuam do ConsultaJá por API (híbrido). Xlsx vira plano B e histórico fora da janela do JSON.
 - **`checklist_real.json` publicado** em `automacao-dashboard` (`57eb7a2`): 1204 práticas, 01/09/2026 a 31/03/2027.
