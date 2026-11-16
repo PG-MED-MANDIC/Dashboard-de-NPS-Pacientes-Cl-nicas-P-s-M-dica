@@ -3,7 +3,7 @@
 Registro do que já foi feito e publicado (mais recente primeiro). Pendências ficam em `PENDENCIAS.md`.
 
 ## 16/11/2026
-- **Engajamento (método novo, ainda não ligado):** convites = alunos Matriculado do Book x módulos do checklist (1 módulo = 1 convite, mês do 1º dia). Código publicado: csat `31b1e6f`, automacao-dashboard `9cbc47d`. O csat calcula e registra novo x antigo a cada rodada; só passa a valer com `ENGAJAMENTO_METODO=novo`.
+- **Engajamento: método novo LIGADO de out/26 em diante** (jan–set/26 no método antigo). Convites = alunos Matriculado do Book x módulos do checklist (1 módulo = 1 convite, mês do 1º dia de prática). Publicado na rodada de 14:24: out/26 = 12,9% (145/1.123), nov/26 parcial = 14,2% (83/585). Commits: csat `31b1e6f`, `b09f7d2`, `eb40079` (nota de método no resumo); automacao-dashboard `9cbc47d`, `45f91d7`. Tarefa 08:30 do BigQuery desabilitada.
 - Aviso do Teams "checklist-captacao.xlsx desatualizado" trocado por aviso do `checklist_real.json` (RDS).
 - Conferido: csat (98 respostas Typeform), slots do RDS (1204 combinações) e ConsultaJá atualizados nas rodadas de hoje. Indecx parou de receber (última resposta 03/11).
 

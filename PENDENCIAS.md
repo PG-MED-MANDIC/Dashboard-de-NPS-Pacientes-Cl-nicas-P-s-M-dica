@@ -1,32 +1,30 @@
 # Pendências — dashboards NPS-PACIENTE
 
-Última revisão: 15/11/2026. Quando uma pendência for resolvida, mova-a para `ATUALIZACOES.md` (com data) e apague daqui.
+Última revisão: 16/11/2026 (fim do dia). Quando uma pendência for resolvida, mova-a para `ATUALIZACOES.md` (com data) e apague daqui.
 
 ## Para amanhã (13/11/2026)
 
 1. **Conferir slots do RDS no Actions.** Na rodada ~11:23 de 12/11 ou na de 13/11, procurar no log o aviso "Slots: N combinações do RDS ... + M do xlsx". A rodada das 09:13 de 12/11 saiu antes do commit `b2da6d9` e ainda usou xlsx.
 2. **Conferir a tarefa do Windows "NPS-PACIENTE - Checklist RDS (slots reais)"** (1ª execução 13/11 08:40, log em `automacao-dashboard/checklist_rds_task.log`). Exige PC ligado e na rede/VPN Mandic.
-3. **Engajamento (adesão) — novo denominador.** Rodar `! gcloud auth login` (a tarefa 08:30 falha todo dia por login expirado; adesão parada desde ~04/11). Confirmar a regra de fallback (módulo não casa → matriculados da turma, marcado "aproximado"). Depois: script de denominadores por turma+módulo (sem PII), mostrar adesão nova x antiga lado a lado, adaptar `atualizar_engajamento.py` e o `app.js` do csat. Detalhes: memória `engajamento_por_alunos_plano`.
+3. **Engajamento:** ver a seção "Engajamento via Book" abaixo (ligado em 16/11).
 4. **Typeform (envio real da TI já está ligado, chegando comentários novos).** Decidir: mapear `ES9325/26` do form `w5ujuFja`; as 6 respostas do QROCDE de 11/11 sem `codturma` são reais? (hoje descartadas como "teste"); evitar duplicata Indecx x Typeform nos comentários; decidir RA/nome/celular.
 
-## Engajamento via Book (16/11/2026) — começar por aqui amanhã
+## Engajamento via Book — LIGADO em 16/11/2026 (retomar daqui)
 
-**Decisões fechadas:** BigQuery descartado (comparado com o Book em 147 turmas: 76 iguais, 67 com diferença de 1 a 5 alunos, 4 turmas só no Book). Fonte do denominador = `base alunos/Book 6.xlsx` (você atualiza; só status "Matriculado"; RA em 2+ turmas conta em cada uma, lista em `base alunos/RAs_matriculados_em_mais_de_uma_turma.xlsx` para você ajustar no Totvs). Convite é enviado 1x por módulo.
+**Regra em uso (de out/26 em diante; jan–set/26 ficam no método antigo/BigQuery congelado):** adesão = respostas da turma no mês ÷ convites; convites = alunos "Matriculado" da turma no `base alunos/Book 6.xlsx` (status por turma; RA em 2 turmas conta em cada onde está matriculado) × módulos que começaram no mês (módulo de 2/3 dias = 1 convite, mês do 1º dia de prática). Turma com módulo e 0 resposta = 0%. Mês corrente entra parcial. Detalhes e onde trocar cada regra: memória `engajamento_via_book_decisao`. Voltar ao antigo: env `ENGAJAMENTO_METODO=antigo`; mudar o corte: `ENGAJAMENTO_NOVO_DESDE`.
 
-**Cálculo combinado:** por turma, convites = alunos Matriculado x módulos com prática (do `checklist_real.json`, view do Raul); respostas = CSAT (Indecx + Typeform) da mesma turma; adesão = respostas / convites. Unidade e habilitação: somar convites e respostas antes de dividir (nunca média de %). Saída: mesmo formato do `engajamento_mensal.json`, só contagens.
+**Resultado publicado (rodada 14:24 de 16/11):** out/26 = 1.123 convites, 145 respostas, **12,9%**; nov/26 (parcial) = 585, 83, **14,2%**. Código: csat `b09f7d2` e `eb40079` (nota de método no resumo), automacao-dashboard `9cbc47d` e `45f91d7`.
 
-**Regras confirmadas em 16/11 (para trocar depois, se precisar):** módulo com 2, 3 ou mais dias de prática conta **1 vez** (os dias são uma única ocorrência; se cruzar o mês, vale o 1º dia — confirmado); o RA só conta nas turmas onde o status **dessa turma** é Matriculado; o convite entra no **mês da prática do módulo** (alternativa: mês da resposta). Detalhes e onde mudar cada regra: memória `engajamento_via_book_decisao`.
-
-**Achado 16/11:** só 4 das 146 turmas do Book ligam ao checklist (o `mapa_turmas.json` tem só as 63 turmas novas e o nome muda: "CPS - T10" x "CPS T10"). Respostas e mapa completo estão no `data.enc` do csat (senha só no Actions). Desenho proposto: script local gera `convites_turma_modulo.json` (sem PII) e o pipeline do csat no Actions cruza com as respostas. Aguardando seu OK.
-
-**A fazer:**
-1. ~~Confirmar módulo com 2 práticas~~ (feito: conta 1 vez.)
-2. Escrever o script local (lê o Book, cruza `mapa_turmas.json` + checklist + respostas, grava o JSON, commit e push no `automacao-dashboard`), rodar na tarefa local.
-3. Mostrar adesão nova x antiga turma a turma antes de ligar no dashboard.
-4. Só vale de set/26 em diante (o checklist começa em 01/09/2026); meses anteriores ficam com o método antigo (convites do Indecx). Decidir se marca no gráfico "método novo desde nov/26".
-5. Turmas fora: 14 linhas do Book sem código e a 9532 (não está no Book); avisar no log.
-6. Conferir se a tarefa das 08:40 do checklist rodou em 16/11 (último JSON é de 13/11; ver `checklist_rds_task.log`).
-7. A tarefa antiga das 08:30 (BigQuery) deve ser desligada quando o novo fluxo entrar.
+**Para amanhã:**
+1. **Conferir na tela** do csat a nota "Método novo desde out/26" e que out/26 e nov/26 aparecem certos (não abri no navegador).
+2. **Conferir a rodada das 06:00** (log: linhas "OK -- Engajamento"); nov/26 deve subir.
+3. **Mapear as turmas 9066, 8719 e 7808** no `mapa_turmas.json` (usuário precisa dizer curso/unidade/T de cada). Sem isso, respostas delas ficam sem rótulo e fora da adesão.
+4. **Turmas 9311 e 9312** (ACELERAMED, 393 alunos) sem rótulo no mapa: ficam fora; decidir se entram.
+5. **7 respostas reais sem codturma (11/11, form QROCDE, ids 21 e 33–38 da tabela n8n `hubspot_pesquisas_raw`)** seguem descartadas por decisão do usuário "por enquanto". Opções futuras: cruzar o nome com o Book (só com autorização) ou QR por turma com `codturma` na URL. Nome repetido: ids 33 e 36; ids 36–38 com comentário igual (usuário confirmou que não são teste).
+6. **Atualizar o Book 6** (hoje de 09/11) quando houver versão nova; a tarefa das 08:40 recalcula os convites (mês anterior + atual; meses mais antigos congelados).
+7. A tarefa do Windows `NPS-PACIENTE_Engajamento_CSAT` (08:30, BigQuery) está **desabilitada** (reativar: `Enable-ScheduledTask -TaskName 'NPS-PACIENTE_Engajamento_CSAT'`). Decidir se apaga de vez.
+8. Indecx parou de receber (última resposta 03/11); novembro em diante só Typeform.
+9. Lembrar: o token local `NPS_DASH_GITHUB_PAT` não dispara workflow (403). Para rodar o Actions agora: n8n `execute_workflow` no gatilho "Diario 08:45 BRT" (só grupo csat; id `RDDWtJw1m7cuhuTn`) ou Run workflow no GitHub.
 
 ## Typeform backfill (15/11/2026) — retomar daqui
 
