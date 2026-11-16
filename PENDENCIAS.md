@@ -9,6 +9,21 @@
 3. **Engajamento (adesão) — novo denominador.** Rodar `! gcloud auth login` (a tarefa 08:30 falha todo dia por login expirado; adesão parada desde ~04/11). Confirmar a regra de fallback (módulo não casa → matriculados da turma, marcado "aproximado"). Depois: script de denominadores por turma+módulo (sem PII), mostrar adesão nova x antiga lado a lado, adaptar `atualizar_engajamento.py` e o `app.js` do csat. Detalhes: memória `engajamento_por_alunos_plano`.
 4. **Typeform (envio real da TI já está ligado, chegando comentários novos).** Decidir: mapear `ES9325/26` do form `w5ujuFja`; as 6 respostas do QROCDE de 11/11 sem `codturma` são reais? (hoje descartadas como "teste"); evitar duplicata Indecx x Typeform nos comentários; decidir RA/nome/celular.
 
+## Engajamento via Book (16/11/2026) — começar por aqui amanhã
+
+**Decisões fechadas:** BigQuery descartado (comparado com o Book em 147 turmas: 76 iguais, 67 com diferença de 1 a 5 alunos, 4 turmas só no Book). Fonte do denominador = `base alunos/Book 6.xlsx` (você atualiza; só status "Matriculado"; RA em 2+ turmas conta em cada uma, lista em `base alunos/RAs_matriculados_em_mais_de_uma_turma.xlsx` para você ajustar no Totvs). Convite é enviado 1x por módulo.
+
+**Cálculo combinado:** por turma, convites = alunos Matriculado x módulos com prática (do `checklist_real.json`, view do Raul); respostas = CSAT (Indecx + Typeform) da mesma turma; adesão = respostas / convites. Unidade e habilitação: somar convites e respostas antes de dividir (nunca média de %). Saída: mesmo formato do `engajamento_mensal.json`, só contagens.
+
+**A fazer:**
+1. Confirmar: módulo com 2 práticas em dias diferentes conta 1 vez? (proposta: sim.)
+2. Escrever o script local (lê o Book, cruza `mapa_turmas.json` + checklist + respostas, grava o JSON, commit e push no `automacao-dashboard`), rodar na tarefa local.
+3. Mostrar adesão nova x antiga turma a turma antes de ligar no dashboard.
+4. Só vale de set/26 em diante (o checklist começa em 01/09/2026); meses anteriores ficam com o método antigo (convites do Indecx). Decidir se marca no gráfico "método novo desde nov/26".
+5. Turmas fora: 14 linhas do Book sem código e a 9532 (não está no Book); avisar no log.
+6. Conferir se a tarefa das 08:40 do checklist rodou em 16/11 (último JSON é de 13/11; ver `checklist_rds_task.log`).
+7. A tarefa antiga das 08:30 (BigQuery) deve ser desligada quando o novo fluxo entrar.
+
 ## Typeform backfill (15/11/2026) — retomar daqui
 
 A. **Conferir o Actions pegou as 20 respostas gravadas** na tabela n8n `hubspot_pesquisas_raw` (ID `0Fwfvk8xUQZQkmap`, `metodo = BACKFILL_PLANILHA`; turmas 9066/8719/9113, 06 e 07/11). Esperado: log "Typeform: N resposta(s) válida(s)" com 20 a mais (37 -> 57) no csat e no coord_mandic_pgmed. Disparar o Actions só com ok do usuário.

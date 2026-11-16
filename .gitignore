@@ -56,3 +56,7 @@ __pycache__/
 # Nota de comparação com a conta antiga (TCM-18) -- rascunho de validação
 # interna, não faz parte do dashboard nem deve ir pro repositório público.
 /COMPARACAO_TCM18.txt
+
+# Book de alunos e listas derivadas -- dado pessoal, nunca versionar
+/base alunos/
+/typoeform/
