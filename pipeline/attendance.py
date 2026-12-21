@@ -51,6 +51,8 @@ def load_attendance(path: str | Path) -> pd.DataFrame:
     """
     df = pd.read_excel(path, usecols=["Data", "Status", "Unidade"])
     attended = df[df["Status"].isin(ATTENDED_STATUSES)].copy()
+    # Agendamento sem Unidade vira NaN e quebrava o sorted() abaixo (str x float): rotula em vez de falhar.
+    attended["Unidade"] = attended["Unidade"].fillna("(sem unidade)")
 
     unmapped = sorted(set(attended["Unidade"]) - set(UNIT_MAP))
     if unmapped:
